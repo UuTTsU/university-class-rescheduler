@@ -1,0 +1,12 @@
+# Uploaded files (temporary)
+uploads/*
+!uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+test_schedule.xlsx

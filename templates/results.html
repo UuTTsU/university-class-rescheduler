@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduling Results</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #222;
+            line-height: 1.5;
+        }
+        h1 { font-size: 1.6rem; }
+        h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+        h3 { font-size: 1rem; margin: 0; }
+        .summary {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        th { background: #f3f4f6; font-weight: 600; }
+        tr:nth-child(even) { background: #f9fafb; }
+        .yes { color: #15803d; font-weight: 600; }
+        .no { color: #b91c1c; font-weight: 600; }
+        details {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin: 0.75rem 0;
+            padding: 0.5rem 1rem;
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.4rem 0;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 2rem;
+            color: #1a56db;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .alt-score { color: #555; font-weight: normal; font-size: 0.9rem; }
+        .warning {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Scheduling Results</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="warning">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Best Solution (Linear Programming)</h2>
+    <div class="summary">
+        <strong>{{ lp_result.students_attending_all }}</strong> out of
+        <strong>{{ total_students }}</strong> students can attend all 4 classes.
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Slot #</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Students Who Can Attend</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in lp_result.slot_details %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ slot.date }}</td>
+                <td>{{ slot.day }}</td>
+                <td>{{ slot.start }}</td>
+                <td>{{ slot.end }}</td>
+                <td>{{ slot.attendance }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Alternative Solutions (CSP Top 5)</h2>
+    {% if csp_results %}
+        {% for alt in csp_results %}
+        <details>
+            <summary>
+                Alternative {{ loop.index }}
+                <span class="alt-score">
+                    — {{ alt.students_attending_all }} / {{ total_students }} students
+                </span>
+            </summary>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Slot #</th>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Students Who Can Attend</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in alt.slot_details %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ slot.date }}</td>
+                        <td>{{ slot.day }}</td>
+                        <td>{{ slot.start }}</td>
+                        <td>{{ slot.end }}</td>
+                        <td>{{ slot.attendance }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+        {% endfor %}
+    {% else %}
+        <p>No alternative solutions found.</p>
+    {% endif %}
+
+    <h2>Student Breakdown (Best Solution)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Can Attend All 4?</th>
+                <th>Conflicts (Slot #)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in lp_result.student_breakdown %}
+            <tr>
+                <td>{{ student.name }}</td>
+                <td class="{{ 'yes' if student.can_attend_all else 'no' }}">
+                    {{ 'Yes' if student.can_attend_all else 'No' }}
+                </td>
+                <td>
+                    {% if student.conflict_slots %}
+                        {{ student.conflict_slots | join(', ') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a class="back-link" href="{{ url_for('index') }}">&larr; Upload another file</a>
+</body>
+</html>

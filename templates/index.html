@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Class Rescheduler</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 640px;
+            margin: 60px auto;
+            padding: 0 20px;
+            color: #222;
+            line-height: 1.5;
+        }
+        h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+        p { color: #555; }
+        form {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        input[type="file"] { margin-bottom: 1rem; width: 100%; }
+        button {
+            background: #1a56db;
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:hover { background: #1e429f; }
+        .flash {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .format-note {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        code { background: #eee; padding: 0.1rem 0.3rem; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>University Class Rescheduler</h1>
+    <p>Upload a student exam schedule to find the 4 optimal class time slots
+       (2 in Jun 22–28, 2 in Jun 29–Jul 5, 2026).</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+        <label for="file">Exam schedule (.xlsx)</label>
+        <input type="file" id="file" name="file" accept=".xlsx" required>
+        <button type="submit">Find Optimal Schedule</button>
+    </form>
+
+    <div class="format-note">
+        <strong>Expected file format</strong> (no header row):<br>
+        Column A: Student name &nbsp;|&nbsp; B: Exam name &nbsp;|&nbsp;
+        C: Date &nbsp;|&nbsp; D: Time<br>
+        Dates: <code>MM/DD/YYYY</code> (e.g. <code>06/22/2026</code>) or
+        <code>DD.MM.YY</code> (e.g. <code>07.04.26</code> = April 7, 2026)
+    </div>
+</body>
+</html>

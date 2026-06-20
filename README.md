@@ -14,14 +14,26 @@ Open [http://localhost:5000](http://localhost:5000).
 
 ## Deploy to Railway
 
+In the Railway dashboard → your service → **Variables**, add:
+
+```
+RAILPACK_PYTHON_VERSION=3.11
+```
+
+This is required — do not use `runtime.txt` with an exact patch version like `3.11.0` (Railpack has no precompiled binary for it).
+
+Python version is also pinned via `.python_version` and `mise.toml` in the repo.
+
 ```bash
 brew install railway
 railway login
 railway init
-railway up
+railway variables --set "RAILPACK_PYTHON_VERSION=3.11"
+git push   # if connected to GitHub
+railway up # or redeploy from Railway dashboard
 ```
 
-Railway uses gunicorn (via `Procfile`) in production. Set a `SECRET_KEY` environment variable in the Railway dashboard for session security.
+Railway uses gunicorn (via `Procfile`) in production. Set a `SECRET_KEY` environment variable for session security.
 
 ## Input Format
 
@@ -62,7 +74,8 @@ class_scheduler/
 │   ├── index.html
 │   └── results.html
 ├── Procfile            # Railway: gunicorn app:app
-├── runtime.txt         # Python 3.11
+├── mise.toml           # Python 3.11 for Railpack
+├── .python-version     # Python 3.11 for Railpack
 ├── uploads/            # Temporary upload storage
 └── requirements.txt
 ```

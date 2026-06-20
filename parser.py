@@ -195,3 +195,10 @@ def slots_overlap_same_day(
     if start_a.date() != start_b.date():
         return False
     return windows_overlap(start_a, end_a, start_b, end_b)
+
+
+def slots_same_day(
+    slot_a: tuple[datetime, datetime], slot_b: tuple[datetime, datetime]
+) -> bool:
+    """True if two class slots fall on the same calendar day."""
+    return slot_a[0].date() == slot_b[0].date()

@@ -4,7 +4,7 @@ from typing import Any
 
 import pulp
 
-from parser import slots_overlap_same_day
+from parser import slots_same_day
 
 
 def _score_combination(
@@ -57,8 +57,8 @@ def solve_lp(
 
     for i in range(n_slots):
         for j in range(i + 1, n_slots):
-            if slots_overlap_same_day(all_slots[i], all_slots[j]):
-                prob += x[i] + x[j] <= 1, f"no_overlap_{i}_{j}"
+            if slots_same_day(all_slots[i], all_slots[j]):
+                prob += x[i] + x[j] <= 1, f"different_day_{i}_{j}"
 
     for si, name in enumerate(student_names):
         conflicts = conflict_matrix[name]

@@ -3,16 +3,16 @@ from __future__ import annotations
 from itertools import combinations
 from typing import Any
 
-from parser import slots_overlap_same_day
+from parser import slots_same_day
 from solver_lp import _score_combination
 
 
 def _valid_pairs(slots: list[tuple]) -> list[tuple[int, int]]:
-    """All same-week slot pairs that do not overlap on the same day."""
+    """All same-week slot pairs on different calendar days."""
     pairs: list[tuple[int, int]] = []
     n = len(slots)
     for i, j in combinations(range(n), 2):
-        if not slots_overlap_same_day(slots[i], slots[j]):
+        if not slots_same_day(slots[i], slots[j]):
             pairs.append((i, j))
     return pairs
 
